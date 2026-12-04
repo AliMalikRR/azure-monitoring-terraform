@@ -1,0 +1,17 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Terraform plans
+*.tfplan
+
+# Local variables**.auto.tfvars
+terraform.tfvars
+
+#*VS Code
+.vscode/
+
+# macOS
+.D*_Store
