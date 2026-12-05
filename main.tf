@@ -115,3 +115,43 @@ resource "azurerm_network_interface_security_group_association" "linuxvm" {
   network_interface_id      = azurerm_network_interface.linuxvm.id
   network_security_group_id = azurerm_network_security_group.linuxvm.id
 }
+
+// Linux VM
+resource "azurerm_linux_virtual_machine" "linuxvm" {
+
+  name                = "vm-monitoring-01"
+  location            = var.region
+  resource_group_name = azurerm_resource_group.rg_networking.name
+
+  size = "Standard_D2as_v4"
+
+  admin_username = "azureadmin"
+
+  network_interface_ids = [
+    azurerm_network_interface.linuxvm.id
+  ]
+
+  disable_password_authentication = true
+
+  admin_ssh_key {
+    username   = "azureadmin"
+    public_key = file("${pathexpand("~/.ssh/id_rsa.pub")}")
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "Standard_LRS"
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "0001-com-ubuntu-server-jammy"
+    sku       = "22_04-lts-gen2"
+    version   = "latest"
+  }
+
+  tags = {
+    Project     = "Monitoring"
+    Environment = "Production"
+  }
+}
