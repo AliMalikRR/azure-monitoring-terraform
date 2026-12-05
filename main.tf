@@ -135,7 +135,7 @@ resource "azurerm_linux_virtual_machine" "linuxvm" {
 
   admin_ssh_key {
     username   = "azureadmin"
-    public_key = file("${pathexpand("~/.ssh/id_rsa.pub")}")
+    public_key = var.ssh_public_key
   }
 
   os_disk {
