@@ -155,3 +155,69 @@ resource "azurerm_linux_virtual_machine" "linuxvm" {
     Environment = "Production"
   }
 }
+
+// LAW
+resource "azurerm_log_analytics_workspace" "law_main" {
+  name                = "law-monitoring-prod"
+  location            = var.region
+  resource_group_name = azurerm_resource_group.rg_monitoring.name
+
+  sku               = "PerGB2018"
+  retention_in_days = 30
+}
+
+// DCR
+resource "azurerm_monitor_data_collection_rule" "linux" {
+
+  name                = "dcr-linuxvm-prod"
+  location            = var.region
+  resource_group_name = azurerm_resource_group.rg_monitoring.name
+
+  destinations {
+    log_analytics {
+      workspace_resource_id = azurerm_log_analytics_workspace.law_main.id
+      name                  = "law-destination"
+    }
+  }
+
+  data_flow {
+    streams      = ["Microsoft-Syslog"]
+    destinations = ["law-destination"]
+  }
+
+  data_flow {
+    streams      = ["Microsoft-Perf"]
+    destinations = ["law-destination"]
+  }
+
+  data_sources {
+
+    syslog {
+      name           = "syslog-source"
+      facility_names = ["*"]
+      log_levels     = ["*"]
+      streams        = ["Microsoft-Syslog"]
+    }
+
+    performance_counter {
+      name                          = "perf-counters"
+      streams                       = ["Microsoft-Perf"]
+      sampling_frequency_in_seconds = 60
+
+      counter_specifiers = [
+        "\\Processor Information(_Total)\\% Processor Time",
+        "\\Memory\\Available MBytes",
+        "\\LogicalDisk(_Total)\\% Free Space",
+        "\\LogicalDisk(_Total)\\Disk Transfers/sec",
+        "\\Network Interface(*)\\Bytes Total/sec"
+      ]
+    }
+  }
+}
+
+// Assosiate DCR
+resource "azurerm_monitor_data_collection_rule_association" "linux" {
+  name                    = "dcr-association-linuxvm"
+  target_resource_id      = azurerm_linux_virtual_machine.linuxvm.id
+  data_collection_rule_id = azurerm_monitor_data_collection_rule.linux.id
+}
