@@ -131,6 +131,10 @@ resource "azurerm_linux_virtual_machine" "linuxvm" {
     azurerm_network_interface.linuxvm.id
   ]
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   disable_password_authentication = true
 
   admin_ssh_key {
