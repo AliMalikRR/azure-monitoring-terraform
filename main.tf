@@ -1,9 +1,3 @@
-// Resource group
-resource "azurerm_resource_group" "rg_monitoring" {
-  name     = "rg-Monitoring-Prod"
-  location = var.region
-}
-
 // Storage account for remote state
 resource "azurerm_storage_account" "tfstate" {
   name                = "sttfstateamalik001"
@@ -25,18 +19,6 @@ resource "azurerm_storage_container" "tfstate" {
   name                  = "tfstate"
   storage_account_id    = azurerm_storage_account.tfstate.id
   container_access_type = "private"
-}
-
-// Resource group for compute
-resource "azurerm_resource_group" "rg_compute" {
-  name     = "rg-Compute"
-  location = var.region
-}
-
-// Resource group for compute
-resource "azurerm_resource_group" "rg_networking" {
-  name     = "rg-Networking"
-  location = var.region
 }
 
 // VNet
