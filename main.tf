@@ -176,6 +176,7 @@ resource "azurerm_monitor_data_collection_rule" "linux" {
   name                = "dcr-linuxvm-prod"
   location            = var.region
   resource_group_name = azurerm_resource_group.rg_monitoring.name
+  kind                = "Linux"
 
   destinations {
     log_analytics {
@@ -195,7 +196,6 @@ resource "azurerm_monitor_data_collection_rule" "linux" {
   }
 
   data_sources {
-
     syslog {
       name           = "syslog-source"
       facility_names = ["*"]
@@ -209,15 +209,16 @@ resource "azurerm_monitor_data_collection_rule" "linux" {
       sampling_frequency_in_seconds = 60
 
       counter_specifiers = [
-        "\\Processor Information(_Total)\\% Processor Time",
-        "\\Memory\\Available MBytes",
-        "\\LogicalDisk(_Total)\\% Free Space",
-        "\\LogicalDisk(_Total)\\Disk Transfers/sec",
-        "\\Network Interface(*)\\Bytes Total/sec"
+        "\\Processor(*)\\% Processor Time",
+        "\\Memory(*)\\Available MBytes Memory",
+        "\\Logical Disk(*)\\% Free Space",
+        "\\Logical Disk(*)\\Disk Transfers/sec",
+        "\\Network(*)\\Total Bytes"
       ]
     }
   }
 }
+
 
 // Assosiate DCR
 resource "azurerm_monitor_data_collection_rule_association" "linux" {
