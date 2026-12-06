@@ -221,3 +221,15 @@ resource "azurerm_monitor_data_collection_rule_association" "linux" {
   target_resource_id      = azurerm_linux_virtual_machine.linuxvm.id
   data_collection_rule_id = azurerm_monitor_data_collection_rule.linux.id
 }
+
+// Monitor agent
+resource "azurerm_virtual_machine_extension" "ama" {
+  name                       = "AzureMonitorLinuxAgent"
+  virtual_machine_id         = azurerm_linux_virtual_machine.linuxvm.id
+  publisher                  = "Microsoft.Azure.Monitor"
+  type                       = "AzureMonitorLinuxAgent"
+  type_handler_version       = "1.0"
+  auto_upgrade_minor_version = true
+
+  automatic_upgrade_enabled = true
+}
