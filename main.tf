@@ -220,3 +220,11 @@ resource "azurerm_virtual_machine_extension" "ama" {
 
   automatic_upgrade_enabled = true
 }
+
+// Azure firewall subnet
+resource "azurerm_subnet" "firewall_subnet" {
+  name                 = "AzureFirewallSubnet"
+  resource_group_name  = azurerm_resource_group.rg_networking.name
+  virtual_network_name = azurerm_virtual_network.monitoring.name
+  address_prefixes     = ["10.0.255.0/26"]
+}
