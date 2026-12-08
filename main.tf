@@ -228,3 +228,12 @@ resource "azurerm_subnet" "firewall_subnet" {
   virtual_network_name = azurerm_virtual_network.monitoring.name
   address_prefixes     = ["10.0.255.0/26"]
 }
+
+// Public IP for Firewall
+resource "azurerm_public_ip" "firewall_ip" {
+  name                = "pip-firewall"
+  location            = var.region
+  resource_group_name = azurerm_resource_group.rg_networking.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+}
