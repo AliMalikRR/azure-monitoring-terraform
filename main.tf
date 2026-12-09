@@ -93,8 +93,8 @@ resource "azurerm_network_security_rule" "ssh" {
 }
 
 // Attach NSG to the NIC
-resource "azurerm_network_interface_security_group_association" "linuxvm" {
-  network_interface_id      = azurerm_network_interface.linuxvm.id
+resource "azurerm_subnet_network_security_group_association" "nsg_workload_subnet_assosiation" {
+  subnet_id                 = azurerm_subnet.workloads.id
   network_security_group_id = azurerm_network_security_group.linuxvm.id
 }
 
@@ -219,21 +219,4 @@ resource "azurerm_virtual_machine_extension" "ama" {
   auto_upgrade_minor_version = true
 
   automatic_upgrade_enabled = true
-}
-
-// Azure firewall subnet
-resource "azurerm_subnet" "firewall_subnet" {
-  name                 = "AzureFirewallSubnet"
-  resource_group_name  = azurerm_resource_group.rg_networking.name
-  virtual_network_name = azurerm_virtual_network.monitoring.name
-  address_prefixes     = ["10.0.255.0/26"]
-}
-
-// Public IP for Firewall
-resource "azurerm_public_ip" "firewall_ip" {
-  name                = "pip-firewall"
-  location            = var.region
-  resource_group_name = azurerm_resource_group.rg_networking.name
-  allocation_method   = "Static"
-  sku                 = "Standard"
 }
